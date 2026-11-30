@@ -74,3 +74,29 @@ test('missing and invalid numbers are omitted; blank player rows and invalid fil
   await assert.rejects(load('Id,Lv.,Class\n1,50,Priest'), /Required column "Player"/);
   await assert.rejects(load(csv([record({ id: 'same', player: 'First' }), record({ id: 'same', player: 'Second' })])), /Duplicate player Id/);
 });
+
+test('new CSV is authoritative for the 2-day inactive ranking', () => {
+  const old = [{ id: 'old-id', ign: 'Recent Offline', online: false, offlineSince: new Date(Date.now() - 5 * 24 * 60 * 60 * 1000).toISOString() }];
+
+  const recent = prepareRosterImport([
+    { sourceId: 'recent', ign: 'Recent Offline', online: false, offlineDays: null },
+  ], old);
+  assert.equal(buildRosterAnalytics(recent.members).inactiveRanking.count, 0);
+
+  const twoDays = prepareRosterImport([
+    { sourceId: 'two', ign: 'Away Two Days', online: false, offlineDays: 2 },
+  ], []);
+  const ranking = buildRosterAnalytics(twoDays.members).inactiveRanking;
+  assert.equal(ranking.count, 1);
+  assert.equal(ranking.top10[0].name, 'Away Two Days');
+  assert.equal(ranking.top10[0].score, 2);
+});
+
+test('minute and hour offline statuses are not 2-day inactivity', async () => {
+  const parsed = await load(csv([
+    record({ id: 'minutes', player: 'Minutes Offline', status: 'Offline 17 mins' }),
+    record({ id: 'hours', player: 'Hours Offline', status: 'Offline 3 hours' }),
+  ]));
+  assert.deepEqual(parsed.members.map(member => member.offlineDays), [0, 0]);
+  assert.equal(buildRosterAnalytics(parsed.members).inactiveRanking.count, 0);
+});

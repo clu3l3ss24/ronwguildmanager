@@ -65,10 +65,13 @@ export function buildRosterAnalytics(members) {
     if (lifetimeScore !== null) lifetime.push({ name: member.ign, className, score: lifetimeScore });
 
     if (member.online === false) {
+      const csvDaysAbsent = numeric(member.offlineDays);
       const since = Date.parse(member.offlineSince);
-      const daysAbsent = Number.isFinite(since)
-        ? Math.floor(Math.max(0, Date.now() - since) / (24 * 60 * 60 * 1000))
-        : numeric(member.offlineDays);
+      const daysAbsent = csvDaysAbsent !== null
+        ? csvDaysAbsent
+        : Number.isFinite(since)
+          ? Math.floor(Math.max(0, Date.now() - since) / (24 * 60 * 60 * 1000))
+          : null;
       if (daysAbsent !== null && daysAbsent >= 2) inactive.push({ name: member.ign, className, score: daysAbsent });
     }
   }

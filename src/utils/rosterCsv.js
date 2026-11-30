@@ -41,7 +41,8 @@ function parseOnlineStatus(value) {
   const offline = /\boffline\b/i.test(status);
   if (!offline) return { online: /\bonline\b/i.test(status), offlineDays: null };
   const dayMatch = status.match(/(?:offline\D{0,24}(\d+(?:\.\d+)?)\s*(?:d|days?)\b|(\d+(?:\.\d+)?)\s*(?:d|days?)\D{0,24}offline)/i);
-  const offlineDays = dayMatch ? Number(dayMatch[1] || dayMatch[2]) : null;
+  const subDayMatch = status.match(/(?:offline\D{0,24}\d+(?:\.\d+)?\s*(?:m|mins?|minutes?|h|hrs?|hours?)\b|\d+(?:\.\d+)?\s*(?:m|mins?|minutes?|h|hrs?|hours?)\D{0,24}offline)/i);
+  const offlineDays = dayMatch ? Number(dayMatch[1] || dayMatch[2]) : subDayMatch ? 0 : null;
   return { online: false, offlineDays: Number.isFinite(offlineDays) ? offlineDays : null };
 }
 

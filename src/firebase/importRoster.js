@@ -18,9 +18,11 @@ export function prepareRosterImport(roster, existingMembers) {
     const previous = existingByName.get(ign.toLowerCase());
     const id = previous?.id;
     const online = member.online === true;
-    const offlineSince = online ? null : Number.isFinite(member.offlineDays)
-      ? new Date(Date.parse(importedAt) - member.offlineDays * 24 * 60 * 60 * 1000).toISOString()
-      : previous?.online === false && previous.offlineSince ? previous.offlineSince : importedAt;
+    const offlineSince = online
+      ? null
+      : Number.isFinite(member.offlineDays)
+        ? new Date(Date.parse(importedAt) - member.offlineDays * 24 * 60 * 60 * 1000).toISOString()
+        : importedAt;
     members.push({ ...member, sourceId, ign, id: id || crypto.randomUUID(), online, offlineSince });
   }
   const offlineCutoff = Date.now() - 3 * 24 * 60 * 60 * 1000;
